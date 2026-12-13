@@ -2,11 +2,24 @@
   "id": "PROD-4521",
   "title": "NullPointerException in PaymentService at checkout",
   "status": "open",
-  "severity": null,
-  "labels": [],
-  "assignee": null,
+  "severity": "à confirmer",
+  "labels": [
+    "guest-checkout",
+    "incident",
+    "npe",
+    "payments",
+    "regression",
+    "triage:a-confirmer"
+  ],
+  "assignee": "tom.bryce@bts-synthetic.example",
   "opened_at": "2026-05-19T14:18:23Z",
   "reporter": "monitoring-alerts@bts-synthetic.example",
   "body": "p99 latency on /checkout has jumped from 800ms to 8.2s over the last 14 minutes. Error rate is up 340%. Stack trace from sampled requests:\n\njava.lang.NullPointerException\n  at com.bts.payments.PaymentService.processCharge(PaymentService.java:142)\n  at com.bts.payments.PaymentController.charge(PaymentController.java:67)\n  at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)\n\nAffected: ~2,400 active checkouts. Region: us-east-1, eu-west-2.",
-  "comments": []
+  "comments": [
+    {
+      "author": "triage-agent",
+      "created_at": "2026-12-13T18:04:00Z",
+      "body": "Classification : incident. Sévérité à confirmer (provisoire : P0). Hypothèse de cause racine : régression du déploiement payment-service v4.8.2 (commit 9f4a1c8, 'Add guest checkout support', tom.bryce, 2026-05-19T14:04Z, soit 14 min avant l'ouverture). La stack trace PaymentService.java:142 correspond au bug connu du runbook payment-service-degraded (#4) : customer.savedPaymentMethod null dans le flux guest checkout. Preuves : runbook payment-service-degraded ; deploy payment-service v4.8.2 (fichiers PaymentService/PaymentController/CheckoutRequest touchés) ; timing 14:04 -> 14:18. Incertitude : le runbook donne P0 si tous les clients sont touchés, P1 si un seul tenant ; le ticket indique +340% d'erreurs sur 2 régions mais pas la proportion de clients touchés (seul le flux guest checkout est a priori concerné). Prochaine action recommandée (décision humaine) : vérifier la part de checkouts en échec ; si large, traiter en P0 et prévenir #payments-oncall ; options : rollback vers v4.8.1 (rollback_available: true) ou hotfix null-check ligne 142 avec repli sur paymentMethodToken. Aucune action n'a été effectuée. Niveau de confiance : medium."
+    }
+  ]
 }
