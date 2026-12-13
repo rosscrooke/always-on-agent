@@ -2,11 +2,24 @@
   "id": "PROD-4519",
   "title": "Slow image uploads in mobile app",
   "status": "open",
-  "severity": null,
-  "labels": [],
-  "assignee": null,
+  "severity": "à confirmer",
+  "labels": [
+    "bug",
+    "cdn",
+    "mobile",
+    "performance",
+    "signing-service",
+    "uploads"
+  ],
+  "assignee": "yuki.tanaka@bts-synthetic.example",
   "opened_at": "2026-05-18T09:42:11Z",
   "reporter": "customer-support@bts-synthetic.example",
   "body": "Customers reporting 30-60s upload times for product photos in the mobile app. Started intermittently 2 days ago, now consistent. iOS and Android both affected. CDN dashboard shows normal traffic patterns. Backend logs show no errors but latency on POST /uploads/images has tripled.",
-  "comments": []
+  "comments": [
+    {
+      "author": "triage-agent",
+      "created_at": "2026-12-13T18:04:00Z",
+      "body": "Classification : bug de performance. Sévérité à confirmer (provisoire : P2 : dégradation constante, pas d'erreurs, tous clients mobiles). Hypothèse : bug de TTL des URL pré-signées après signing-service v2.1.4 (commit a87f2dd, 'Reduce URL TTL for security review', yuki.tanaka, 2026-05-17T11:22Z, ~22 h avant l'ouverture, config/prod.yaml). Preuves : runbook cdn-upload-latency ; deploy signing-service. Réserves : le runbook ne suspecte ce bug que dans les 6 h suivant un déploiement (ici ~22 h) et le ticket dit que les symptômes ont commencé il y a 2 jours (~05-16), avant ce déploiement ; la corrélation est donc douteuse. Autres pistes : dérive de config CDN, routage ISP. Prochaine action recommandée : comparer la latence par région (dashboard CDN) ; si toutes les régions sont touchées, c'est notre problème -> vérifier URL_TTL_SECONDS (runbook : 3600, réduit à 300 par PR #4189). Aucune action effectuée. Niveau de confiance : low."
+    }
+  ]
 }

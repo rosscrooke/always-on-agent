@@ -2,11 +2,23 @@
   "id": "PROD-4498",
   "title": "Login endpoint occasionally returns 502 for ~30s windows",
   "status": "open",
-  "severity": null,
-  "labels": [],
+  "severity": "P2",
+  "labels": [
+    "502",
+    "auth",
+    "connection-pool",
+    "incident",
+    "intermittent"
+  ],
   "assignee": null,
   "opened_at": "2026-05-12T22:14:55Z",
   "reporter": "monitoring-alerts@bts-synthetic.example",
   "body": "Synthetic monitoring detected 3 separate 502 windows in the last 24 hours on POST /auth/login. Each lasted 25-35 seconds, then resolved itself. No deploys in the relevant time windows. Auth service pods show no restarts. Load balancer logs show upstream timeouts. Possible connection pool exhaustion?",
-  "comments": []
+  "comments": [
+    {
+      "author": "triage-agent",
+      "created_at": "2026-12-13T18:04:00Z",
+      "body": "Classification : incident (intermittent, auto-résolutif). Sévérité P2 (jugement : le runbook auth-502-windows ne fournit pas de guide de sévérité ; 3 fenêtres de ~30 s en 24 h, impact limité). Hypothèse : épuisement du pool de connexions auth-service -> users-db (bcrypt lent), cause probable à ~95 % selon le runbook. Preuves : runbook auth-502-windows ; symptômes concordants (502 de 25-35 s, timeouts amont, pas de redémarrage de pods) ; aucun déploiement dans les 24 h avant l'ouverture (auth-service v6.0.0 du 2026-05-14 est postérieur au ticket). Pas d'assignee : pas de déployeur probable. Prochaine action recommandée : confirmer via db_pool_idle (=0 pendant les 502) sur un pod ; puis relever DB_POOL_SIZE de 30 à 60 dans auth-service/config/prod.yaml. À ne pas faire : ajouter des pods ou augmenter le timeout du LB. Note : v6.0.0 (sessions Redis, sans rollback possible) peut changer le comportement ; revérifier après. Aucune action effectuée. Niveau de confiance : medium."
+    }
+  ]
 }
